@@ -1,0 +1,27 @@
+{
+  "name": "smartdiag-ai",
+  "version": "1.0.0",
+  "description": "SmartDiag AI — Educational health symptom analyzer powered by Google Gemini",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.0",
+    "gaxios": "^8.0.0"
+  },
+  "keywords": [
+    "health",
+    "ai",
+    "gemini",
+    "symptom-checker"
+  ],
+  "license": "MIT",
+  "allowScripts": {
+    "protobufjs@7.6.6": true
+  }
+}

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartDiag AI — Understand Your Symptoms</title>
+    <meta name="description" content="SmartDiag AI helps you understand your symptoms with AI-powered educational health guidance. Not a replacement for professional medical advice.">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' },
+                        medical: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d' },
+                        danger: { 50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 300: '#fca5a5', 400: '#f87171', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c' },
+                        warning: { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Favicon (inline SVG) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+</head>
+<body class="font-sans bg-gray-50 text-gray-900 antialiased">
+
+    <!-- ===================== NAVIGATION ===================== -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#" onclick="app.navigateTo('landing')" class="flex items-center space-x-2 group">
+                    <span class="text-2xl">🩺</span>
+                    <span class="text-xl font-bold text-white group-hover:text-primary-200 transition-colors">SmartDiag <span class="text-primary-300">AI</span></span>
+                </a>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#features" class="text-white/80 hover:text-white transition-colors text-sm font-medium">Features</a>
+                    <a href="#how-it-works" class="text-white/80 hover:text-white transition-colors text-sm font-medium">How It Works</a>
+                    <button onclick="app.navigateTo('checker')" class="bg-white text-primary-600 px-5 py-2 rounded-full text-sm font-semibold hover:bg-primary-50 transition-all shadow-lg hover:shadow-xl">
+                        Start Analysis
+                    </button>
+                    <span id="mode-indicator" class="hidden text-xs px-2 py-0.5 rounded-full bg-medical-500 text-white font-semibold"></span>
+                    <button onclick="app.toggleHistory()" class="text-white/80 hover:text-white transition-colors relative" title="Symptom History">
+                        <i class="fas fa-history text-lg"></i>
+                        <span id="history-badge" class="hidden absolute -top-1 -right-1 bg-danger-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">0</span>
+                    </button>
+                </div>
+                <button onclick="app.toggleMobileMenu()" class="md:hidden text-white text-xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-primary-800/95 backdrop-blur-md border-t border-white/10">
+            <div class="px-4 py-3 space-y-2">
+                <a href="#features" onclick="app.toggleMobileMenu()" class="block text-white/80 hover:text-white py-2 text-sm">Features</a>
+                <a href="#how-it-works" onclick="app.toggleMobileMenu()" class="block text-white/80 hover:text-white py-2 text-sm">How It Works</a>
+                <button onclick="app.navigateTo('checker'); app.toggleMobileMenu()" class="w-full bg-white text-primary-600 px-5 py-2 rounded-full text-sm font-semibold mt-2">Start Analysis</button>
+                <button onclick="app.toggleHistory(); app.toggleMobileMenu()" class="w-full text-white/80 hover:text-white py-2 text-sm text-left"><i class="fas fa-history mr-2"></i>History</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <main id="app-content">
+
+        <!-- ============ LANDING PAGE ============ -->
+        <section id="page-landing">
+            <!-- Hero -->
+            <div class="hero-gradient min-h-screen flex items-center relative overflow-hidden">
+                <div class="absolute inset-0 overflow-hidden">
+                    <div class="floating-orb orb-1"></div>
+                    <div class="floating-orb orb-2"></div>
+                    <div class="floating-orb orb-3"></div>
+                </div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
+                    <div class="text-center max-w-4xl mx-auto">
+                        <div class="inline-flex items-center bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-8 border border-white/20">
+                            <span class="bg-medical-500 text-white text-xs font-bold px-2 py-0.5 rounded-full mr-2">AI</span>
+                            <span class="text-white/90 text-sm">Educational Health Symptom Analyzer</span>
+                        </div>
+                        <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-6 leading-tight">
+                            Understand Your<br>
+                            <span class="gradient-text">Symptoms Instantly</span>
+                        </h1>
+                        <p class="text-xl md:text-2xl text-white/80 mb-10 max-w-2xl mx-auto leading-relaxed">
+                            SmartDiag AI helps you explore possible explanations for your symptoms with intelligent, educational guidance — not a diagnosis.
+                        </p>
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                            <button onclick="app.navigateTo('checker')" class="group bg-white text-primary-600 px-8 py-4 rounded-full text-lg font-bold hover:bg-primary-50 transition-all shadow-2xl hover:shadow-3xl hover:scale-105 w-full sm:w-auto">
+                                <i class="fas fa-stethoscope mr-2"></i>
+                                Analyze Symptoms
+                                <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+                            <a href="#how-it-works" class="text-white/80 hover:text-white px-6 py-4 text-lg font-medium transition-colors">
+                                Learn More <i class="fas fa-chevron-down ml-1"></i>
+                            </a>
+                        </div>
+                        <p class="text-white/50 text-sm mt-8">
+                            <i class="fas fa-shield-halved mr-1"></i>
+                            For educational purposes only. Always consult a healthcare professional.
+                        </p>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0">
+                    <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M0,80 C360,120 720,40 1440,80 L1440,120 L0,120 Z" fill="#f9fafb"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <section id="features" class="py-24 bg-gray-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <span class="text-primary-600 font-semibold text-sm uppercase tracking-wider">Features</span>
+                        <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-4">How SmartDiag AI Helps You</h2>
+                        <p class="text-gray-600 text-lg max-w-2xl mx-auto">Empowering you with knowledge to better understand what your body might be telling you.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="feature-card bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:-translate-y-1">
+                            <div class="w-14 h-14 bg-primary-100 rounded-2xl flex items-center justify-center mb-6">
+                                <i class="fas fa-brain text-primary-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">AI-Powered Analysis</h3>
+                            <p class="text-gray-600 leading-relaxed">Our intelligent engine cross-references your symptoms against a curated medical knowledge base to find possible explanations.</p>
+                        </div>
+                        <div class="feature-card bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:-translate-y-1">
+                            <div class="w-14 h-14 bg-danger-100 rounded-2xl flex items-center justify-center mb-6">
+                                <i class="fas fa-triangle-exclamation text-danger-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Urgent Warnings</h3>
+                            <p class="text-gray-600 leading-relaxed">Automatically detects potentially serious symptom combinations and alerts you to seek immediate medical attention.</p>
+                        </div>
+                        <div class="feature-card bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:-translate-y-1">
+                            <div class="w-14 h-14 bg-medical-100 rounded-2xl flex items-center justify-center mb-6">
+                                <i class="fas fa-clock-rotate-left text-medical-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Symptom History</h3>
+                            <p class="text-gray-600 leading-relaxed">Track your symptom history locally. Review past analyses and spot patterns over time, right in your browser.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- How It Works -->
+            <section id="how-it-works" class="py-24 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <span class="text-primary-600 font-semibold text-sm uppercase tracking-wider">Process</span>
+                        <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-4">How It Works</h2>
+                        <p class="text-gray-600 text-lg max-w-2xl mx-auto">Three simple steps to better understand your health.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-12">
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-primary-600 rounded-full flex items-center justify-center mx-auto mb-6 text-white text-2xl font-bold shadow-lg shadow-primary-200">1</div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Describe Symptoms</h3>
+                            <p class="text-gray-600">Search or select from our comprehensive symptom library. Add as many as apply.</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-primary-600 rounded-full flex items-center justify-center mx-auto mb-6 text-white text-2xl font-bold shadow-lg shadow-primary-200">2</div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Answer Questions</h3>
+                            <p class="text-gray-600">Our AI asks targeted follow-up questions to refine its understanding of your situation.</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-primary-600 rounded-full flex items-center justify-center mx-auto mb-6 text-white text-2xl font-bold shadow-lg shadow-primary-200">3</div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Get Insights</h3>
+                            <p class="text-gray-600">Receive possible explanations, risk assessment, and guidance on next steps.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Disclaimer Section -->
+            <section class="py-16 bg-warning-50 border-t border-b border-warning-200">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-warning-100 rounded-full mb-6">
+                        <i class="fas fa-exclamation-triangle text-warning-600 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Important Medical Disclaimer</h2>
+                    <p class="text-gray-700 leading-relaxed text-lg">
+                        SmartDiag AI is an <strong>educational tool only</strong>. It does <strong>not</strong> provide medical diagnoses, treatment advice, or replace professional medical consultation. Always seek the advice of qualified healthcare providers with any questions regarding a medical condition. Never disregard professional medical advice because of information provided by this tool.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="bg-gray-900 text-white py-12">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-2xl">🩺</span>
+                            <span class="text-xl font-bold">SmartDiag <span class="text-primary-400">AI</span></span>
+                        </div>
+                        <p class="text-gray-400 text-sm text-center">
+                            Built for educational purposes. Not a substitute for professional medical advice.
+                        </p>
+                        <div class="text-gray-500 text-sm">
+                            &copy; 2026 SmartDiag AI — Hackathon Project
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </section>
+
+        <!-- ============ SYMPTOM CHECKER ============ -->
+        <section id="page-checker" class="hidden min-h-screen pt-20 pb-12 bg-gray-50">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <!-- Step Indicator -->
+                <div class="flex items-center justify-center mb-10">
+                    <div class="flex items-center space-x-2">
+                        <div id="step-1-indicator" class="step-indicator active">
+                            <span class="step-number">1</span>
+                            <span class="step-label hidden sm:inline">Describe</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div id="step-2-indicator" class="step-indicator">
+                            <span class="step-number">2</span>
+                            <span class="step-label hidden sm:inline">Questions</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div id="step-3-indicator" class="step-indicator">
+                            <span class="step-number">3</span>
+                            <span class="step-label hidden sm:inline">Results</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disclaimer Banner -->
+                <div id="checker-disclaimer" class="bg-primary-50 border border-primary-200 rounded-xl p-4 mb-8 flex items-start space-x-3">
+                    <i class="fas fa-info-circle text-primary-500 mt-0.5"></i>
+                    <p class="text-sm text-primary-800">
+                        <strong>Educational tool only.</strong> This is not a medical diagnosis. Results show possible explanations for educational purposes. Always consult a healthcare professional for medical concerns.
+                    </p>
+                    <button onclick="this.parentElement.remove()" class="ml-auto text-primary-400 hover:text-primary-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- STEP 1: Symptom Input -->
+                <div id="step-1" class="checker-step">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Describe your symptoms</h2>
+                        <p class="text-gray-500 mb-6">Tell us in your own words what you're feeling, or pick from common symptoms below. The more detail you provide, the better the AI can help.</p>
+
+                        <!-- Natural Language Input -->
+                        <div class="mb-6">
+                            <textarea id="symptom-description" rows="3" placeholder="Describe what you're experiencing in your own words...&#10;&#10;Example: 'I've had a headache and sore throat for 2 days, with a mild fever. My nose is stuffy and I feel tired.'"
+                                class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-base focus:border-primary-500 focus:ring-4 focus:ring-primary-100 outline-none transition-all resize-y placeholder-gray-400"></textarea>
+                            <div class="flex items-center justify-between mt-2">
+                                <span id="char-count" class="text-xs text-gray-400">0 characters</span>
+                                <span class="text-xs text-primary-500"><i class="fas fa-sparkles mr-1"></i>AI-powered natural language understanding</span>
+                            </div>
+                        </div>
+
+                        <div class="relative mb-4">
+                            <div class="flex items-center"><div class="flex-grow border-t border-gray-200"></div><span class="mx-4 text-xs text-gray-400 font-medium uppercase">Or pick common symptoms</span><div class="flex-grow border-t border-gray-200"></div></div>
+                        </div>
+
+                        <!-- Search Input -->
+                        <div class="relative mb-4">
+                            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="symptom-search" placeholder="Search common symptoms... (e.g., headache, fever)"
+                                class="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl text-base focus:border-primary-500 focus:ring-4 focus:ring-primary-100 outline-none transition-all"
+                                autocomplete="off">
+                            <div id="search-suggestions" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-200 max-h-64 overflow-y-auto z-30"></div>
+                        </div>
+
+                        <!-- Selected Symptoms -->
+                        <div id="selected-symptoms" class="flex flex-wrap gap-2 mb-4 min-h-[1rem]"></div>
+
+                        <!-- Symptom Categories -->
+                        <div id="symptom-categories-wrapper" class="border-t border-gray-100 pt-4">
+                            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Common Symptoms</h3>
+                            <div id="symptom-categories" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+                        </div>
+
+                        <div class="mt-8 flex justify-end">
+                            <button id="btn-to-step2" onclick="app.goToStep(2)" disabled
+                                class="bg-primary-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-primary-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg hover:shadow-xl disabled:shadow-none">
+                                Continue <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Follow-up Questions -->
+                <div id="step-2" class="checker-step hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Tell us more</h2>
+                        <p class="text-gray-500 mb-6">Answer these questions to help refine the analysis.</p>
+
+                        <div id="followup-questions" class="space-y-6"></div>
+
+                        <div class="mt-8 flex justify-between">
+                            <button onclick="app.goToStep(1)" class="text-gray-600 hover:text-gray-800 px-6 py-3 font-medium transition-colors">
+                                <i class="fas fa-arrow-left mr-2"></i> Back
+                            </button>
+                            <button id="btn-analyze" onclick="app.analyze()"
+                                class="bg-primary-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-primary-700 transition-all shadow-lg hover:shadow-xl">
+                                <i class="fas fa-brain mr-2"></i> Analyze Symptoms
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Results -->
+                <div id="step-3" class="checker-step hidden">
+                    <!-- Loading State -->
+                    <div id="analysis-loading" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-12 text-center">
+                        <div class="loading-brain mb-6">
+                            <i class="fas fa-brain text-5xl text-primary-500"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Analyzing your symptoms...</h3>
+                        <p class="text-gray-500" id="loading-status">Cross-referencing symptom patterns</p>
+                        <div class="mt-6 max-w-sm mx-auto">
+                            <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                <div id="loading-bar" class="h-full bg-primary-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Error State -->
+                    <div id="analysis-error" class="hidden bg-white rounded-2xl shadow-sm border border-danger-200 p-12 text-center">
+                        <div class="w-16 h-16 bg-danger-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-exclamation-triangle text-danger-500 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Something went wrong</h3>
+                        <p class="text-gray-500 mb-6">We encountered an issue during analysis. Please try again.</p>
+                        <button onclick="app.analyze()" class="bg-primary-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-primary-700 transition-all">
+                            <i class="fas fa-redo mr-2"></i> Try Again
+                        </button>
+                    </div>
+
+                    <!-- Results Content -->
+                    <div id="results-content" class="hidden space-y-6">
+                        <!-- Emergency Warning (shown conditionally) -->
+                        <div id="emergency-warning" class="hidden bg-danger-50 border-2 border-danger-300 rounded-2xl p-6 animate-pulse-slow">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-danger-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-exclamation text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-danger-800 mb-1">Seek Immediate Medical Attention</h3>
+                                    <p id="emergency-text" class="text-danger-700"></p>
+                                    <p class="text-danger-600 text-sm mt-3 font-semibold">
+                                        <i class="fas fa-phone mr-1"></i> Call emergency services: <strong>911</strong> (US) / <strong>112</strong> (EU) / <strong>999</strong> (UK)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Risk Level Summary -->
+                        <div id="risk-summary" class="rounded-2xl p-6 border-2">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-bold">Overall Risk Assessment</h3>
+                                <span id="risk-badge" class="px-4 py-1 rounded-full text-sm font-bold"></span>
+                            </div>
+                            <p id="risk-description" class="text-sm leading-relaxed"></p>
+                        </div>
+
+                        <!-- Reasoning Summary -->
+                        <div id="reasoning-summary-card" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">
+                                <i class="fas fa-brain text-primary-500 mr-2"></i>AI Reasoning
+                            </h3>
+                            <div id="reasoning-summary" class="text-gray-700 leading-relaxed"></div>
+                        </div>
+
+                        <!-- Symptoms Understood -->
+                        <div id="symptoms-understood-card" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h3 class="text-lg font-bold text-gray-900 mb-3">
+                                <i class="fas fa-clipboard-list text-primary-500 mr-2"></i>Symptoms Understood by AI
+                            </h3>
+                            <div id="symptoms-understood-list" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Possible Explanations -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h3 class="text-xl font-bold text-gray-900 mb-6">
+                                <i class="fas fa-search-plus text-primary-500 mr-2"></i>Possible Explanations
+                            </h3>
+                            <div id="explanations-list" class="space-y-4"></div>
+                            <div class="mt-6 p-4 bg-gray-50 rounded-xl">
+                                <p class="text-sm text-gray-500">
+                                    <i class="fas fa-info-circle mr-1"></i>
+                                    These are <strong>possible explanations</strong> for educational purposes, not diagnoses. A healthcare professional is needed for proper diagnosis.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Recommended Next Steps -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h3 class="text-xl font-bold text-gray-900 mb-6">
+                                <i class="fas fa-list-check text-medical-500 mr-2"></i>Recommended Next Steps
+                            </h3>
+                            <div id="next-steps-list" class="space-y-3"></div>
+                        </div>
+
+                        <!-- When to See a Doctor -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+                            <h3 class="text-xl font-bold text-gray-900 mb-6">
+                                <i class="fas fa-user-doctor text-primary-500 mr-2"></i>When to See a Doctor
+                            </h3>
+                            <div id="doctor-advice-list" class="space-y-3"></div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                            <button onclick="app.startOver()" class="bg-primary-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-primary-700 transition-all shadow-lg">
+                                <i class="fas fa-redo mr-2"></i> New Analysis
+                            </button>
+                            <button onclick="app.saveToHistory()" class="bg-white text-gray-700 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all border-2 border-gray-200">
+                                <i class="fas fa-bookmark mr-2"></i> Save to History
+                            </button>
+                            <button onclick="app.navigateTo('landing')" class="text-gray-500 hover:text-gray-700 px-8 py-3 font-medium transition-colors">
+                                Back to Home
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================== HISTORY PANEL ===================== -->
+    <div id="history-overlay" class="hidden fixed inset-0 z-50">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="app.toggleHistory()"></div>
+        <div id="history-panel" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300">
+            <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-900">
+                    <i class="fas fa-history text-primary-500 mr-2"></i>Symptom History
+                </h2>
+                <button onclick="app.toggleHistory()" class="w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors">
+                    <i class="fas fa-times text-gray-500"></i>
+                </button>
+            </div>
+            <div id="history-list" class="p-6 overflow-y-auto" style="max-height: calc(100vh - 140px)">
+                <p class="text-gray-400 text-center py-12">No history yet. Complete an analysis to see it here.</p>
+            </div>
+            <div class="p-4 border-t border-gray-200">
+                <button onclick="app.clearHistory()" class="w-full text-danger-600 hover:bg-danger-50 py-2 rounded-lg text-sm font-medium transition-colors">
+                    <i class="fas fa-trash mr-1"></i> Clear All History
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== DISCLAIMER MODAL ===================== -->
+    <div id="disclaimer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm pointer-events-none" onclick="app.acceptDisclaimer()"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8 transform scale-95 opacity-0 transition-all duration-300" id="disclaimer-modal-content" style="z-index: 60;">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-warning-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-shield-halved text-warning-600 text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">Before You Begin</h2>
+                <div class="text-left space-y-3 text-gray-700 text-sm mb-6">
+                    <p class="flex items-start space-x-2">
+                        <i class="fas fa-check-circle text-medical-500 mt-0.5"></i>
+                        <span>This is an <strong>educational tool</strong>, not a medical device.</span>
+                    </p>
+                    <p class="flex items-start space-x-2">
+                        <i class="fas fa-check-circle text-medical-500 mt-0.5"></i>
+                        <span>It identifies <strong>possible explanations</strong>, not diagnoses.</span>
+                    </p>
+                    <p class="flex items-start space-x-2">
+                        <i class="fas fa-check-circle text-medical-500 mt-0.5"></i>
+                        <span>It is <strong>not a replacement</strong> for a doctor or healthcare provider.</span>
+                    </p>
+                    <p class="flex items-start space-x-2">
+                        <i class="fas fa-check-circle text-medical-500 mt-0.5"></i>
+                        <span>Always consult a qualified professional for health decisions.</span>
+                    </p>
+                    <p class="flex items-start space-x-2">
+                        <i class="fas fa-check-circle text-medical-500 mt-0.5"></i>
+                        <span>If you have a medical emergency, call emergency services immediately.</span>
+                    </p>
+                </div>
+                <button onclick="app.acceptDisclaimer()" class="w-full bg-primary-600 text-white py-3 rounded-xl font-semibold hover:bg-primary-700 transition-all shadow-lg">
+                    I Understand — Continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-3"></div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
